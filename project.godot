@@ -1,0 +1,31 @@
+; A LA PAR — El camino de los dos
+; Juego web 2D local, en español.
+config_version=5
+
+[application]
+config/name="A LA PAR — El camino de los dos"
+run/main_scene="res://scenes/main.tscn"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.039, 0.09, 0.14, 1)
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+
+[physics]
+2d/default_gravity=980.0
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=true
+
+[editor]
+import/use_multiple_threads=false

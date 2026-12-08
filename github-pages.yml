@@ -1,0 +1,71 @@
+name: Publicar A LA PAR en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Exportar juego Web
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7.2
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar plantillas Web de Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_TEMPLATES="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$GODOT_TEMPLATES" /tmp/godot-templates
+          curl -L --fail --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz \
+            -o /tmp/godot-templates.tpz
+          unzip -q /tmp/godot-templates.tpz 'templates/web*.zip' -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/web*.zip "$GODOT_TEMPLATES/"
+          ls -lh "$GODOT_TEMPLATES"
+
+      - name: Exportar Godot para Web
+        run: |
+          mkdir -p dist
+          godot --headless --path . --export-release Web dist/index.html
+
+      - name: Preparar sitio jugable
+        run: |
+          mkdir -p site
+          cp -a dist/. site/
+          touch site/.nojekyll
+          test -f site/index.html
+          test -f site/index.wasm
+          test -f site/index.pck
+
+      - name: Subir juego a Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Publicar juego
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Desplegar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
